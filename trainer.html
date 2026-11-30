@@ -274,6 +274,58 @@ h1{margin:0;font-size:27px;line-height:1.2;font-weight:700;text-wrap:balance}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}.prog .tr i{transition:none}}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dark);color:var(--on-dark);border-radius:12px;padding:10px 16px;font-size:14px;z-index:50;max-width:88%;text-align:center}
+.pgov{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column}
+.pg-body{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
+.pg-top{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 10px;background:var(--bg);border-bottom:1px solid var(--line2)}
+.pg-ttl{font-size:19px;font-weight:700;min-width:0}
+.pg-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pg-pad{padding:14px 16px 24px;display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto}
+.pg-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pg-card p{margin:0}
+.pg-center{align-items:center;text-align:center}
+.pg-big{font-size:17px;font-weight:700;text-wrap:balance}
+.pg-job{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pg-job .mid{flex:1;min-width:0}
+.pg-job .nm{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.pg-job .tt{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pg-chip{flex:none;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.pg-chip.c-ready{background:var(--ok-bg);color:var(--ok-ink)}
+.pg-chip.c-wait{background:var(--soft);color:var(--soft-ink)}
+.pg-chip.c-err{background:var(--err-bg);color:var(--err-ink)}
+.pg-chip.c-done{background:var(--line2);color:var(--muted)}
+.pg-bar{width:100%;height:8px;border-radius:99px;background:var(--line2);overflow:hidden}
+.pg-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.pg-lab{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+.pg-in{min-height:46px;font-size:15px;min-width:0}
+.pg-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pg-find .pg-fl{display:flex;flex-direction:column;gap:8px}
+.pg-f{font-size:14px;line-height:1.45;border-radius:10px;padding:8px 10px;background:var(--field)}
+.pg-f.w{background:var(--warn-bg);color:var(--warn-ink)}
+.pg-day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.pg-dayh{display:flex;gap:8px;align-items:center}
+.pg-dayh .pg-in{font-weight:700}
+.pg-ex{border:1px solid var(--line2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--field)}
+.pg-ex.bad{border-color:var(--err)}
+.pg-exh{display:flex;gap:8px;align-items:center}
+.pg-code{width:62px;flex:none;text-align:center;font-weight:700;text-transform:uppercase}
+.pg-name{flex:1}
+.pg-x{width:44px;height:44px;font-size:22px}
+.pg-four{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pg-four label:nth-child(3){grid-column:1/-1;order:2}
+.pg-four label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+.pg-four .pg-in{padding:0 8px}
+.pg-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pg-meta:empty{display:none}
+.pg-g{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--soft-ink)}
+.pg-g.ds{background:var(--warn-bg);color:var(--warn-ink)}
+.pg-g.bad{background:var(--err-bg);color:var(--err-ink)}
+.pg-sug{border:1px solid var(--edge);background:var(--card);color:var(--ink);border-radius:999px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600}
+.pg-add{width:100%}
+.pg-wk{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0}
+.pg-bar2{display:flex;gap:10px;padding:10px 16px max(14px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line2);max-width:760px;width:100%;margin:0 auto}
+.pg-bar2 .big{flex:1}
+.pg-bar2 .btn-line{flex:none}
+.pg-wk .tag.on{border-color:var(--accent);background:var(--soft);color:var(--soft-ink)}
 </style>
 </head>
 <body>
@@ -287,6 +339,7 @@ h1{margin:0;font-size:27px;line-height:1.2;font-weight:700;text-wrap:balance}
 <div id="mSummary" style="display:none;flex-direction:column;min-height:0;flex:1"></div>
 </section>
 </div>
+<div class="pgov" id="pgOv" hidden><div class="pg-body"></div></div>
 <div class="scrim" id="scrim" hidden><div class="sh" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="msg" id="vMsg"><div class="box" id="msgBox"><div class="spin" role="status" aria-label="กำลังโหลด"></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -356,6 +409,13 @@ if(e === "same") return "วัน-เวลาใหม่ตรงกับน
 if(e === "clash") return "ลูกค้ามีนัดอื่นอยู่ในวันนั้นแล้ว เลือกวันอื่นนะครับ";
 if(e === "newfar") return "วันกลับไกลเกินไป (เกิน 1 ปี) เลือกวันที่ใกล้กว่านี้นะครับ";
 if(e === "plan") return "คำนวณนัดใหม่ไม่ได้ ลองเลือกวันกลับอีกวันนะครับ";
+if(e === "toobig") return "ไฟล์ใหญ่เกินไป (เกิน ~5 MB) ลองแบ่งไฟล์หรือลดขนาดก่อนนะครับ";
+if(e === "empty") return "ไฟล์ว่างหรืออ่านไม่ได้";
+if(e === "toolong") return "ข้อความในไฟล์ยาวเกินไป ลองแบ่งเป็นช่วงสัปดาห์แล้วส่งทีละไฟล์";
+if(e === "kind") return "ชนิดไฟล์นี้ยังไม่รองรับ";
+if(e === "nojob") return "ไม่พบงานนำเข้านี้";
+if(e === "draft") return "ร่างโปรแกรมไม่ถูกต้อง ลองเปิดงานใหม่อีกครั้ง";
+if(r && r.msg) return r.msg;
 return "บันทึกไม่สำเร็จ (" + (e || "unknown") + ")";
 }
 var demoDb = {};
@@ -363,6 +423,7 @@ function demoApi(action, v){
 function ok(x){ return new Promise(function(res){ setTimeout(function(){ res(x); }, 250); }); }
 var iso = v && v.iso || isoOf(new Date());
 var D = demoDb;
+if(/^trainerPgImport/.test(action)) return pgDemo(action, v);
 if(!D.c){
 D.c = [
 { name:"คุณพี่ป้อม", plan:true, title:"Full Body Foundation", nEx:3, state:"none", done:6, total:16 },
@@ -520,6 +581,7 @@ S.customers.filter(function(c){ return c.nudge; }).forEach(function(c){
 h += '<div class="nudge"><div class="t"><b>' + esc(c.name) + ' เหลือ 1 ครั้งสุดท้าย</b>เทรนแล้ว ' + esc(c.done) + '/' + esc(c.total) + ' · ชวนต่อคอร์สไหมครับ</div><button type="button" data-nudge="' + esc(c.name) + '">ชวนต่อคอร์ส</button></div>';
 });
 h += '<button type="button" class="rs-open" id="rsOpen">เลื่อน / ขยับนัดแทนลูกค้า</button>';
+h += '<button type="button" class="rs-open" id="pgOpen">นำเข้าโปรแกรมจากไฟล์ (PDF / รูป / Excel)</button>';
 h += '<div class="cl">' + (main.length ? main.map(custCard).join("") : '<div class="sub">วันนี้ไม่มีโปรแกรมในชีต เลือกลูกค้าด้านล่างเพื่อจดแบบเลือกท่าเองได้เลย</div>') + '</div>';
 if(other.length) h += '<div class="grp">ไม่มีโปรแกรมวันนี้ (เทรนนอกแผน)</div><div class="cl">' + other.map(custCard).join("") + '</div>';
 h += '<div class="sub small">รายชื่อโปรแกรมดึงจากแท็บ "3. โปรแกรมวันนี้" ตามวันที่ ข้อมูลที่จดบันทึกลงแท็บ "บันทึกการเทรน" และ "สรุปเทรน"' + (DEMO ? ' · นี่คือข้อมูลตัวอย่าง' : '') + '</div>';
@@ -527,6 +589,7 @@ $("listBox").innerHTML = h;
 }
 $("listBox").addEventListener("click", function(ev){
 if(ev.target.closest("#rsOpen")){ openResched(); return; }
+if(ev.target.closest("#pgOpen")){ pgOpen(); return; }
 var nb = ev.target.closest("[data-nudge]");
 if(nb){ openNudge(nb.getAttribute("data-nudge")); return; }
 var d = ev.target.closest("[data-d]");
@@ -1331,6 +1394,362 @@ var nt = (r.notify && r.notify.text) ? '<br>' + (r.notify.sent ? '✓ ' : '') + 
 $("sResult").innerHTML = '<div class="banner ' + (good ? 'b-ok' : 'b-warn') + '" role="status"><b>บันทึกลงชีตแล้ว</b><br>' + esc(txt) + nt + '</div><div style="height:12px"></div><button type="button" class="big blue" id="sList">กลับไปรายชื่อลูกค้า</button>';
 $("sList").onclick = function(){ E = null; $("mSummary").style.display = "none"; $("mEmpty").style.display = "flex"; setView("list"); renderList(); };
 var sv = $("sSave"); if(sv) sv.hidden = true;
+}
+/* ===== นำเข้าโปรแกรมจากไฟล์ ===== */
+var P = { stage:"pick", jobId:"", poll:0, fails:0, draft:null, findings:[], lib:[], wk:0, fileName:"", recent:[], busy:false, t0:0, status:"", msg:"", prog:null, result:null };
+var PG_ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.txt,application/pdf,image/*";
+function pgOpen(){
+P.stage = "pick"; P.jobId = ""; P.draft = null; P.msg = ""; P.busy = false;
+$("pgOv").hidden = false;
+pgDraw();
+api("trainerPgImportRecent", {}).then(function(r){ if(r && r.ok){ P.recent = r.jobs || []; if(P.stage === "pick") pgDraw(); } }).catch(function(){});
+}
+function pgClose(){
+clearTimeout(P.poll); P.poll = 0; $("pgOv").hidden = true; $("pgOv").querySelector(".pg-body").innerHTML = "";
+}
+function pgHead(title, back){
+return '<div class="pg-top"><button type="button" class="sq" data-pg="close" aria-label="ปิด">‹</button><div class="pg-ttl">' + esc(title) + '</div></div>';
+}
+function pgStatusChip(s){
+var cls = s === "รอตรวจ" ? "c-ready" : (s === "ผิดพลาด" ? "c-err" : (s === "บันทึกแล้ว" ? "c-done" : "c-wait"));
+return '<span class="pg-chip ' + cls + '">' + esc(s) + '</span>';
+}
+function pgDraw(){
+var b = $("pgOv").querySelector(".pg-body"), top = $("pgOv").querySelector(".pg-scroll");
+var keep = top ? top.scrollTop : 0;
+var h = "";
+if(P.stage === "pick") h = pgPickHtml();
+else if(P.stage === "wait") h = pgWaitHtml();
+else if(P.stage === "review") h = pgReviewHtml();
+else if(P.stage === "done") h = pgDoneHtml();
+else if(P.stage === "err") h = pgErrHtml();
+b.innerHTML = h;
+var sc = $("pgOv").querySelector(".pg-scroll"); if(sc) sc.scrollTop = keep;
+}
+function pgPickHtml(){
+var h = pgHead("นำเข้าโปรแกรมจากไฟล์") + '<div class="pg-scroll"><div class="pg-pad">';
+h += '<div class="pg-card"><div class="pg-big">ส่งโปรแกรมจากที่อื่นให้ระบบอ่านแทนพิมพ์เอง</div>' +
+'<p class="sub">รองรับ PDF · รูปถ่าย/สกรีนช็อต · Excel · CSV ระบบจะอ่านแล้วทำเป็นร่างตามกติกาของเรา (รหัสจับคู่ A1/A2, ดรอปเซ็ต DS, ชื่อท่าตรงคลัง) แล้วเช็กกับกติกาโปรแกรมและหลัก EXOS ให้ ณัฒตรวจและแก้ได้ก่อน <b>ยังไม่เขียนลงคลังโปรแกรมจนกว่าจะกดบันทึก</b></p>' +
+'<input type="file" id="pgFile" accept="' + PG_ACCEPT + '" hidden>' +
+'<button type="button" class="big blue" data-pg="pick"' + (P.busy ? ' disabled' : '') + '>' + (P.busy ? 'กำลังส่งไฟล์…' : 'เลือกไฟล์โปรแกรม') + '</button>' +
+'<div class="sub small">ไฟล์ไม่เกินประมาณ 5 MB · ถ้าเป็นไฟล์ใหญ่ ให้แบ่งเป็นช่วงสัปดาห์แล้วส่งทีละไฟล์</div></div>';
+if(P.msg) h += '<div class="banner b-warn" role="alert">' + esc(P.msg) + '</div>';
+if(P.recent.length){
+h += '<div class="grp">งานล่าสุด</div><div class="cl">';
+P.recent.forEach(function(j){
+var open = j.status === "รอตรวจ" || j.status === "รออ่าน" || j.status === "กำลังอ่าน";
+h += '<div class="pg-job"><div class="mid"><div class="nm">' + esc(j.title || j.fileName) + '</div><div class="tt">' + esc(j.fileName) + ' · ' + esc(j.time) + '</div></div>' + pgStatusChip(j.status) +
+(open ? '<button type="button" class="btn-line" data-pg="resume" data-id="' + esc(j.jobId) + '">เปิดต่อ</button>' : '') + '</div>';
+});
+h += '</div>';
+}
+return h + '</div></div>';
+}
+function pgWaitHtml(){
+var p = P.prog, pct = p && p.total ? Math.round(100 * p.done / p.total) : 0;
+return pgHead("กำลังอ่านไฟล์") + '<div class="pg-scroll"><div class="pg-pad"><div class="pg-card pg-center"><div class="spin" role="status" aria-label="กำลังอ่าน"></div>' +
+'<div class="pg-big">' + esc(P.msg || "รอคิวอ่านไฟล์") + '</div>' +
+(p && p.total > 1 ? '<div class="pg-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div><div class="sub small tabnum">อ่านแล้ว ' + p.done + ' จาก ' + p.total + ' สัปดาห์</div>' : '') +
+'<p class="sub">ปิดหน้านี้ได้เลย ระบบอ่านต่อให้เอง เสร็จแล้วกลับมากด “เปิดต่อ” ในรายการงานล่าสุด · โดยทั่วไปใช้เวลา 1–3 นาที</p>' +
+'<button type="button" class="btn-line" data-pg="cancel">ยกเลิกงานนี้</button></div></div></div>';
+}
+function pgErrHtml(){
+return pgHead("อ่านไฟล์ไม่สำเร็จ") + '<div class="pg-scroll"><div class="pg-pad"><div class="pg-card"><div class="banner b-warn" role="alert">' + esc(P.msg || "เกิดข้อผิดพลาด") + '</div>' +
+'<p class="sub">ลองส่งใหม่อีกครั้ง หรือเปลี่ยนเป็นไฟล์ที่ตัวหนังสือคมชัดกว่านี้ (เช่น PDF ต้นฉบับแทนรูปถ่าย)</p>' +
+'<button type="button" class="big blue" data-pg="again">ส่งไฟล์ใหม่</button></div></div></div>';
+}
+function pgDoneHtml(){
+var r = P.result || {};
+var ban = r.rows ? '<b>เขียนลงคลังโปรแกรมแล้ว ' + esc(r.rows) + ' แถว</b><br>แถว ' + esc(r.first) + '–' + esc(r.last) + ' ต่อท้ายคลังโปรแกรม (ของเดิมไม่ถูกแก้)' : '<b>งานนี้บันทึกลงคลังโปรแกรมไปแล้ว</b><br>' + esc(P.msg || "");
+return pgHead("บันทึกแล้ว") + '<div class="pg-scroll"><div class="pg-pad"><div class="pg-card"><div class="banner b-ok" role="status">' + ban + '</div>' +
+'<div class="grp">ชื่อโปรแกรมในคลัง</div><div class="cl">' + (r.programs || []).map(function(n){ return '<div class="pg-job"><div class="mid"><div class="nm">' + esc(n) + '</div></div></div>'; }).join("") + '</div>' +
+'<p class="sub">ไปใช้งานต่อได้ที่ขั้นตอนมอบหมายโปรแกรมให้ลูกค้า ตามปกติ</p>' +
+'<button type="button" class="big" data-pg="close">เสร็จสิ้น</button></div></div></div>';
+}
+
+/* ---------- ส่งไฟล์ ---------- */
+function pgCid(){ var s = ""; for(var i = 0; i < 20; i++) s += "abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 36)); return s; }
+function pgReadB64(file){
+return new Promise(function(res, rej){
+var fr = new FileReader();
+fr.onload = function(){ var s = String(fr.result); res(s.slice(s.indexOf(",") + 1)); };
+fr.onerror = function(){ rej(new Error("read")); };
+fr.readAsDataURL(file);
+});
+}
+function pgReadText(file){
+return new Promise(function(res, rej){ var fr = new FileReader(); fr.onload = function(){ res(String(fr.result)); }; fr.onerror = function(){ rej(new Error("read")); }; fr.readAsText(file); });
+}
+function pgImage(file){
+return new Promise(function(res, rej){
+var url = URL.createObjectURL(file), im = new Image();
+im.onload = function(){
+var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 2000 / Math.max(w, h));
+var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+URL.revokeObjectURL(url);
+var d = c.toDataURL("image/jpeg", 0.85); res(d.slice(d.indexOf(",") + 1));
+};
+im.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("img")); };
+im.src = url;
+});
+}
+function pgLoadXlsx(){
+return new Promise(function(res, rej){
+if(window.XLSX) return res(window.XLSX);
+var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+s.onload = function(){ res(window.XLSX); }; s.onerror = function(){ rej(new Error("xlsx")); };
+document.head.appendChild(s);
+});
+}
+function pgXlsxText(file){
+return Promise.all([pgLoadXlsx(), file.arrayBuffer()]).then(function(a){
+var wb = a[0].read(a[1], { type:"array" }), out = [];
+wb.SheetNames.forEach(function(n){ var csv = a[0].utils.sheet_to_csv(wb.Sheets[n], { blankrows:false }); if(csv.trim()) out.push("### ชีต: " + n + "\n" + csv); });
+return out.join("\n\n");
+});
+}
+function pgBuild(file){
+var nm = file.name || "program", ext = (nm.split(".").pop() || "").toLowerCase(), ty = file.type || "";
+if(ty === "application/pdf" || ext === "pdf") return pgReadB64(file).then(function(b){ return { kind:"pdf", fileName:nm, b64:b }; });
+if(ty.indexOf("image/") === 0 || /^(png|jpe?g|webp|gif|heic)$/.test(ext)) return pgImage(file).then(function(b){ return { kind:"image", fileName:nm, mime:"image/jpeg", b64:b }; });
+if(ext === "xlsx" || ext === "xls") return pgXlsxText(file).then(function(t){ return { kind:"text", fileName:nm, text:t }; });
+if(ext === "csv" || ext === "txt" || ty.indexOf("text/") === 0) return pgReadText(file).then(function(t){ return { kind:"text", fileName:nm, text:t }; });
+return Promise.reject(new Error("type"));
+}
+function pgSend(file){
+if(!file || P.busy) return;
+if(file.size > 12 * 1024 * 1024){ P.msg = "ไฟล์ใหญ่เกินไป (เกิน 12 MB) ลองแบ่งไฟล์หรือลดขนาดก่อนนะครับ"; pgDraw(); return; }
+P.busy = true; P.msg = ""; pgDraw();
+pgBuild(file).then(function(v){
+if(v.kind === "text" && !String(v.text || "").trim()) throw { pg:"ไฟล์นี้ไม่มีข้อความที่อ่านได้ ลองเป็น PDF หรือรูปแทนนะครับ" };
+v.cid = pgCid(); P.fileName = v.fileName;
+return api("trainerPgImportStart", v);
+}).then(function(r){
+P.busy = false;
+if(!r || !r.ok){ P.msg = errMsg(r); pgDraw(); return; }
+P.jobId = r.jobId; P.status = ""; P.msg = "รอคิวอ่านไฟล์"; P.prog = null; P.stage = "wait"; P.fails = 0; P.t0 = Date.now(); pgDraw(); pgPoll(true);
+}).catch(function(e){
+P.busy = false;
+P.msg = (e && e.pg) || (e && e.message === "type" ? "ชนิดไฟล์นี้ยังไม่รองรับ ใช้ PDF รูป Excel หรือ CSV นะครับ" : "ส่งไฟล์ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้งนะครับ");
+P.stage = "pick"; pgDraw();
+});
+}
+function pgPoll(first){
+clearTimeout(P.poll);
+if($("pgOv").hidden || P.stage !== "wait") return;
+P.poll = setTimeout(function(){
+if($("pgOv").hidden || P.stage !== "wait") return;
+api("trainerPgImportStatus", { jobId:P.jobId }).then(function(r){
+P.fails = 0;
+if(!r || !r.ok){ P.msg = errMsg(r); P.stage = "err"; pgDraw(); return; }
+pgApply(r);
+}).catch(function(){
+P.fails++;
+if(P.fails >= 6){ P.msg = "ติดต่อระบบไม่ได้ ปิดแล้วกลับมากด “เปิดต่อ” ในรายการงานล่าสุดได้นะครับ"; P.stage = "err"; pgDraw(); return; }
+pgPoll();
+});
+}, first ? 1200 : (DEMO ? 900 : 3000));
+}
+function pgApply(r){
+P.status = r.status; P.msg = r.msg || ""; P.prog = r.progress || null;
+if(r.status === "รอตรวจ"){
+P.draft = r.draft; P.findings = r.findings || []; P.lib = r.libNames || []; P.wk = 0; P.stage = "review"; pgDraw(); return;
+}
+if(r.status === "ผิดพลาด"){ P.stage = "err"; pgDraw(); return; }
+if(r.status === "บันทึกแล้ว"){ P.result = { rows:"", first:"", last:"", programs:[r.title] }; P.msg = r.result; P.stage = "done"; pgDraw(); return; }
+if(r.status === "ยกเลิก"){ P.stage = "pick"; P.msg = "งานนี้ถูกยกเลิกแล้ว"; pgDraw(); return; }
+P.stage = "wait"; pgDraw(); pgPoll();
+}
+
+/* ---------- หน้าตรวจร่าง ---------- */
+var PG_DIFF = ["", "เบา", "เบา-กลาง", "ปานกลาง", "หนัก"];
+function pgKey(s){ return String(s || "").replace(/^[A-Za-z]\d*\.\s*/, "").replace(/\s*[\(\[]?\b(?:DS|drop\s*set)\b[\)\]]?\s*$/i, "").toLowerCase().replace(/[^a-z0-9฀-๿]+/g, ""); }
+function pgLibSet(){ if(!P.libSet || P.libSetN !== P.lib.length){ P.libSet = {}; P.lib.forEach(function(n){ P.libSet[pgKey(n)] = n; }); P.libSetN = P.lib.length; } return P.libSet; }
+function pgBad(e){ var k = pgKey(e.name); return !!k && !pgLibSet()[k]; }
+function pgSug(e){
+var k = pgKey(e.name); if(!k) return [];
+var set = pgLibSet(), sc = [];
+Object.keys(set).forEach(function(kk){
+var a = k, b = kk; if(a.length < 2 || b.length < 2) return;
+var bg = {}, i, hit = 0; for(i = 0; i < a.length - 1; i++){ var g = a.substr(i, 2); bg[g] = (bg[g] || 0) + 1; }
+for(i = 0; i < b.length - 1; i++){ var g2 = b.substr(i, 2); if(bg[g2] > 0){ hit++; bg[g2]--; } }
+var d = 2 * hit / (a.length + b.length - 2); if(d >= 0.5) sc.push([d, set[kk]]);
+});
+sc.sort(function(x, y){ return y[0] - x[0]; });
+return sc.slice(0, 3).map(function(x){ return x[1]; });
+}
+function pgGroupInfo(day){
+/* คืนอาร์เรย์ต่อท่า: {lab, solo} จากตัวอักษรหน้ารหัสที่เรียงติดกัน */
+var out = [], i = 0, ex = day.ex;
+function L(e){ var m = String(e.code || "").trim().toUpperCase().match(/^([A-Z])/); return m ? m[1] : ""; }
+while(i < ex.length){
+var l = L(ex[i]), j = i; if(!l){ out[i] = ""; i++; continue; }
+while(j < ex.length && L(ex[j]) === l) j++;
+var n = j - i, name = n === 1 ? "ท่าเดี่ยว (ไม่จับคู่)" : (n === 2 ? "Superset · จับคู่เล่น 2 ท่า" : "Circuit · วงจร " + n + " ท่า");
+for(var k = i; k < j; k++) out[k] = (k === i ? name : "") ;
+i = j;
+}
+return out;
+}
+function pgRowMeta(day, i){
+var e = day.ex[i], info = pgGroupInfo(day), h = "";
+if(info[i]) h += '<span class="pg-g">' + esc(info[i]) + '</span>';
+if(/\s[\(\[]?\b(DS|drop\s*set)\b[\)\]]?\s*$/i.test(e.name)) h += '<span class="pg-g ds">Drop set</span>';
+if(pgBad(e)){
+h += '<span class="pg-g bad">ชื่อไม่ตรงคลังท่า</span>';
+pgSug(e).forEach(function(s){ h += '<button type="button" class="pg-sug" data-pg="sug" data-s="' + esc(s) + '">ใช้ “' + esc(s) + '”</button>'; });
+}
+return h;
+}
+function pgCounts(){
+var d = 0, x = 0, bad = 0;
+P.draft.weeks.forEach(function(w){ w.days.forEach(function(dy){ d++; dy.ex.forEach(function(e){ x++; if(pgBad(e)) bad++; }); }); });
+return { weeks:P.draft.weeks.length, days:d, ex:x, bad:bad };
+}
+function pgInp(cls, attrs, val, extra){ return '<input class="field pg-in ' + cls + '" ' + attrs + ' value="' + esc(val) + '"' + (extra || '') + '>'; }
+function pgDayHtml(wi, di){
+var day = P.draft.weeks[wi].days[di], h = '<section class="pg-day" data-wi="' + wi + '" data-di="' + di + '">';
+h += '<div class="pg-dayh">' + pgInp("", 'data-f="dname" aria-label="ชื่อวัน" placeholder="ชื่อวัน / กลุ่มกล้ามเนื้อ"', day.name) +
+'<button type="button" class="btn-line" data-pg="delday" aria-label="ลบวันนี้">ลบวัน</button></div>';
+h += '<div class="pg-two">' + pgInp("", 'data-f="dlevel" aria-label="ระดับความหนัก" placeholder="ระดับ เช่น ปานกลาง"', day.level) + pgInp("", 'data-f="dtime" aria-label="เวลารวม" placeholder="เวลา เช่น 60 Mins"', day.time) + '</div>';
+day.ex.forEach(function(e, i){
+h += '<div class="pg-ex' + (pgBad(e) ? ' bad' : '') + '" data-i="' + i + '"><div class="pg-exh">' +
+pgInp("pg-code", 'data-f="code" maxlength="3" aria-label="รหัสกลุ่ม" placeholder="A1"', e.code) +
+pgInp("pg-name", 'data-f="name" list="pgLib" aria-label="ชื่อท่า" placeholder="ชื่อท่า"', e.name) +
+'<button type="button" class="sq pg-x" data-pg="delex" aria-label="ลบท่านี้">×</button></div>' +
+'<div class="pg-four"><label>เซ็ต' + pgInp("", 'data-f="sets" inputmode="numeric"', e.sets) + '</label><label>น้ำหนัก' + pgInp("", 'data-f="kg"', e.kg) + '</label><label>ครั้ง/เวลา' + pgInp("", 'data-f="reps"', e.reps) + '</label><label>พัก (วิ)' + pgInp("", 'data-f="rest" inputmode="numeric"', e.rest) + '</label></div>' +
+'<div class="pg-meta">' + pgRowMeta(day, i) + '</div></div>';
+});
+h += '<button type="button" class="btn-line pg-add" data-pg="addex"' + (day.ex.length >= 10 ? ' disabled' : '') + '>+ เพิ่มท่า' + (day.ex.length >= 10 ? ' (เต็ม 10 ท่า)' : '') + '</button></section>';
+return h;
+}
+function pgReviewHtml(){
+var D = P.draft, c = pgCounts();
+var h = pgHead("ตรวจร่างโปรแกรม") + '<div class="pg-scroll"><div class="pg-pad">';
+h += '<div class="pg-card"><div class="sub small">ไฟล์: ' + esc(P.fileName || "") + ' · ' + c.weeks + ' สัปดาห์ · ' + c.days + ' วัน · ' + c.ex + ' ท่า</div>' +
+'<label class="pg-lab">ชื่อโปรแกรม' + pgInp("", 'data-f="title"', D.title) + '</label>' +
+'<div class="pg-two"><label class="pg-lab">เป้าหมายหลัก' + pgInp("", 'data-f="goal"', D.goal) + '</label><label class="pg-lab">ระยะเวลา' + pgInp("", 'data-f="duration"', D.duration) + '</label></div>' +
+'<label class="pg-lab">อุปกรณ์' + pgInp("", 'data-f="equipment"', D.equipment) + '</label>' +
+(c.weeks > 1 ? '<div class="sub small">มีหลายสัปดาห์ ระบบจะบันทึกเป็นโปรแกรมแยกชื่อ “' + esc(D.title) + ' (สัปดาห์ N)” เหมือนที่ใช้อยู่</div>' : '') + '</div>';
+h += '<div class="pg-card pg-find"><div class="pg-big">ผลเช็กกติกาโปรแกรม + หลัก EXOS</div>';
+if(!P.findings.length) h += '<div class="sub">ไม่พบข้อที่ต้องแก้ ✓ (เป็นคำแนะนำจาก AI ณัฒตัดสินใจเองได้เสมอ)</div>';
+else { h += '<div class="pg-fl">'; P.findings.forEach(function(f){ h += '<div class="pg-f ' + (f.sev === "warn" ? "w" : "i") + '"><b>' + (f.sev === "warn" ? "ควรดู" : "หมายเหตุ") + (f.rule ? ' · ' + esc(f.rule) : '') + (f.where ? ' · ' + esc(f.where) : '') + '</b> ' + esc(f.msg) + '</div>'; }); h += '</div><div class="sub small">เป็นคำแนะนำจาก AI เท่านั้น ไม่ได้แก้โปรแกรมให้</div>'; }
+h += '</div>';
+if(c.bad) h += '<div class="banner b-warn" role="status"><b>' + c.bad + ' ท่าชื่อไม่ตรงคลังท่า</b><br>แก้ชื่อให้ตรง (กดปุ่มชื่อที่แนะนำ หรือเลือกจากรายการตอนพิมพ์) ไม่งั้นวิดีโอสาธิตของท่านั้นจะไม่ขึ้น</div>';
+if(c.weeks > 1){ h += '<div class="tags pg-wk" role="tablist">'; P.draft.weeks.forEach(function(w, i){ h += '<button type="button" class="tag' + (i === P.wk ? ' on' : '') + '" data-pg="wk" data-i="' + i + '" role="tab" aria-selected="' + (i === P.wk) + '">สัปดาห์ ' + (i + 1) + '</button>'; }); h += '</div>'; }
+var wk = P.draft.weeks[P.wk];
+wk.days.forEach(function(d, di){ h += pgDayHtml(P.wk, di); });
+h += '<datalist id="pgLib">' + P.lib.map(function(n){ return '<option value="' + esc(n) + '">'; }).join("") + '</datalist>';
+h += '<div style="height:84px"></div></div></div>';
+h += '<div class="pg-bar2"><button type="button" class="btn-line" data-pg="cancel">ทิ้งร่าง</button><button type="button" class="big blue" data-pg="save">บันทึกลงคลังโปรแกรม</button></div>';
+return h;
+}
+function pgField(el){
+var f = el.getAttribute("data-f"), D = P.draft;
+if(!f) return;
+var d = el.closest(".pg-day");
+if(!d){ if(f === "title" || f === "goal" || f === "duration" || f === "equipment") D[f] = el.value; return; }
+var day = D.weeks[+d.getAttribute("data-wi")].days[+d.getAttribute("data-di")];
+if(f === "dname") day.name = el.value; else if(f === "dlevel") day.level = el.value; else if(f === "dtime") day.time = el.value;
+else { var row = el.closest(".pg-ex"), e = day.ex[+row.getAttribute("data-i")]; e[f] = el.value; }
+}
+function pgRefreshMeta(dayEl){
+var wi = +dayEl.getAttribute("data-wi"), di = +dayEl.getAttribute("data-di"), day = P.draft.weeks[wi].days[di];
+dayEl.querySelectorAll(".pg-ex").forEach(function(row){
+var i = +row.getAttribute("data-i"), e = day.ex[i];
+row.querySelector(".pg-meta").innerHTML = pgRowMeta(day, i);
+row.classList.toggle("bad", pgBad(e));
+});
+}
+function pgSave(){
+var c = pgCounts();
+var warn = c.bad ? '<div class="banner b-warn">ยังมี ' + c.bad + ' ท่าที่ชื่อไม่ตรงคลังท่า (วิดีโอสาธิตของท่านั้นจะไม่ขึ้น) ถ้ายังไม่แก้ กดบันทึกต่อได้</div>' : '';
+openSheet('<h2 style="margin:0;font-size:20px">บันทึก “' + esc(P.draft.title) + '” ลงคลังโปรแกรม?</h2>' +
+'<p class="sub" style="margin:0">' + c.weeks + ' สัปดาห์ · ' + c.days + ' วัน · ' + c.ex + ' ท่า ระบบจะเขียนเป็นแถวใหม่ต่อท้ายคลังโปรแกรม ไม่แก้หรือลบของเดิม</p>' + warn +
+'<button type="button" class="big blue" id="pgGo">ยืนยัน บันทึกเลย</button><button type="button" class="btn-line" id="pgNo">กลับไปแก้ต่อ</button>');
+$("pgNo").onclick = closeSheet;
+$("pgGo").onclick = function(){
+var btn = $("pgGo"); btn.disabled = true; btn.textContent = "กำลังบันทึก…";
+var out = { title:P.draft.title, goal:P.draft.goal, duration:P.draft.duration, equipment:P.draft.equipment, weeks:P.draft.weeks.map(function(w){ return { days:w.days.map(function(d){ return { name:d.name, level:d.level, time:d.time, ex:d.ex.map(function(e){ return { code:e.code, name:e.name, sets:e.sets, kg:e.kg, reps:e.reps, rest:e.rest }; }) }; }) }; }) };
+api("trainerPgImportSave", { jobId:P.jobId, draft:out }).then(function(r){
+closeSheet();
+if(!r || !r.ok){ toast(errMsg(r)); return; }
+P.result = r; P.stage = "done"; pgDraw();
+}).catch(function(){ closeSheet(); toast("บันทึกไม่สำเร็จ ลองอีกครั้งนะครับ"); });
+};
+}
+function pgCancel(){
+if(!P.jobId){ pgClose(); return; }
+if(P.stage === "review" && !confirm("ทิ้งร่างนี้ไหมครับ? (ยังไม่มีอะไรถูกเขียนลงคลังโปรแกรม)")) return;
+api("trainerPgImportCancel", { jobId:P.jobId }).then(function(){ P.jobId = ""; P.stage = "pick"; P.msg = "ยกเลิกแล้ว"; pgDraw(); }).catch(function(){ toast("ยกเลิกไม่สำเร็จ"); });
+}
+$("pgOv").addEventListener("click", function(ev){
+var t = ev.target.closest("[data-pg]"); if(!t) return;
+var a = t.getAttribute("data-pg");
+if(a === "close"){ pgClose(); return; }
+if(a === "pick"){ var fi = $("pgFile"); fi.value = ""; fi.click(); return; }
+if(a === "again"){ P.stage = "pick"; P.msg = ""; pgDraw(); return; }
+if(a === "cancel"){ pgCancel(); return; }
+if(a === "resume"){
+P.jobId = t.getAttribute("data-id"); P.stage = "wait"; P.msg = "กำลังเปิดงาน"; P.fails = 0; pgDraw();
+api("trainerPgImportStatus", { jobId:P.jobId }).then(function(r){ if(!r || !r.ok){ P.msg = errMsg(r); P.stage = "err"; pgDraw(); return; } pgApply(r); }).catch(function(){ P.msg = "เปิดงานไม่สำเร็จ ลองอีกครั้งนะครับ"; P.stage = "err"; pgDraw(); });
+return;
+}
+if(P.stage !== "review") return;
+if(a === "wk"){ P.wk = +t.getAttribute("data-i"); pgDraw(); return; }
+if(a === "save"){ pgSave(); return; }
+var dayEl = t.closest(".pg-day"), day = dayEl && P.draft.weeks[+dayEl.getAttribute("data-wi")].days[+dayEl.getAttribute("data-di")];
+if(a === "delday"){ if(confirm("ลบวันนี้ออกจากร่างไหมครับ?")){ P.draft.weeks[+dayEl.getAttribute("data-wi")].days.splice(+dayEl.getAttribute("data-di"), 1); pgDraw(); } return; }
+if(a === "delex"){ day.ex.splice(+t.closest(".pg-ex").getAttribute("data-i"), 1); pgDraw(); return; }
+if(a === "addex"){ if(day.ex.length < 10){ day.ex.push({ code:"", name:"", ok:true, sug:[], sets:3, kg:"", reps:"", rest:"" }); pgDraw(); } return; }
+if(a === "sug"){
+var row = t.closest(".pg-ex"), e = day.ex[+row.getAttribute("data-i")], s = t.getAttribute("data-s");
+e.name = s + (/\s[\(\[]?\b(DS|drop\s*set)\b[\)\]]?\s*$/i.test(e.name) ? " DS" : "");
+row.querySelector('[data-f="name"]').value = e.name; pgRefreshMeta(dayEl); return;
+}
+});
+$("pgOv").addEventListener("input", function(ev){ if(P.stage === "review") pgField(ev.target); });
+$("pgOv").addEventListener("change", function(ev){
+if(ev.target.id === "pgFile"){ pgSend(ev.target.files && ev.target.files[0]); return; }
+if(P.stage !== "review") return;
+var el = ev.target, f = el.getAttribute("data-f"), dayEl = el.closest(".pg-day");
+if(dayEl && (f === "name" || f === "code")) pgRefreshMeta(dayEl);
+});
+
+/* ---------- เดโม ---------- */
+function pgDemo(action, v){
+var D = demoDb; if(!D.pg) D.pg = { jobs:[], seq:0 };
+function ok(x){ return new Promise(function(res){ setTimeout(function(){ res(x); }, 200); }); }
+function job(id){ return D.pg.jobs.filter(function(j){ return j.id === id; })[0]; }
+if(action === "trainerPgImportStart"){
+if(v.kind === "text" && !String(v.text || "").trim()) return ok({ ok:false, error:"empty" });
+var j = { id:"pgdemo" + (++D.pg.seq), file:v.fileName, polls:0, status:"รออ่าน", title:"", time:"วันนี้" };
+D.pg.jobs.unshift(j); return ok({ ok:true, jobId:j.id });
+}
+if(action === "trainerPgImportRecent") return ok({ ok:true, jobs:D.pg.jobs.slice(0, 6).map(function(j){ return { jobId:j.id, time:j.time, fileName:j.file, status:j.status, title:j.title }; }) });
+if(action === "trainerPgImportCancel"){ var jc = job(v.jobId); if(jc) jc.status = "ยกเลิก"; return ok({ ok:true }); }
+if(action === "trainerPgImportStatus"){
+var js = job(v.jobId); if(!js) return ok({ ok:false, error:"nojob" });
+if(js.status === "บันทึกแล้ว") return ok({ ok:true, jobId:js.id, status:js.status, title:js.title, msg:"", result:"เขียนลงคลังโปรแกรมแล้ว" });
+js.polls++;
+if(js.polls < 3){ js.status = "กำลังอ่าน"; return ok({ ok:true, jobId:js.id, status:"กำลังอ่าน", msg:"กำลังอ่านรายการท่า สัปดาห์ " + js.polls + " จาก 2", progress:{ done:js.polls - 1, total:2 } }); }
+js.status = "รอตรวจ"; js.title = "Demo 2 Week Fat Loss";
+function ex(c, n, s, kg, r, rest){ return { code:c, name:n, ok:true, sug:[], sets:s, kg:kg, reps:r, rest:rest }; }
+var wk1 = [ { name:"Day A: Squat + ดึง", level:"ปานกลาง", time:"60 Mins", ex:[ ex("A1","Goblet Squat",3,"12","10-12 ครั้ง",""), ex("A2","Dumbbell Row",3,"10","10-12 ครั้ง",60), ex("","Lat Pull down wide",3,"","12 ครั้ง",60), ex("","Dumbbell Shoulder Press DS",3,"6","10 ครั้ง",75), ex("","Plank",3,"","30 วินาที",45) ] },
+{ name:"Day B: Hinge + ดัน", level:"ปานกลาง", time:"60 Mins", ex:[ ex("A1","Dumbbell Romanian Deadlift",3,"14","12 ครั้ง",""), ex("A2","Incline Push-up",3,"","10 ครั้ง",""), ex("A3","Glute Bridge",3,"","15 ครั้ง",75) ] } ];
+var wk2 = JSON.parse(JSON.stringify(wk1)); wk2[0].ex[0].sets = 4;
+js.draft = { title:js.title, goal:"ลดไขมัน", duration:"2 สัปดาห์", equipment:"ดัมเบล", weeks:[ { week:1, days:wk1 }, { week:2, days:wk2 } ] };
+js.findings = [ { sev:"warn", rule:"R6", where:"สัปดาห์ 1 Day A", msg:"ท่าดึงมากกว่าท่าดันในวันเดียว ลองเช็กความสมดุลไหล่นิดนึงนะครับ" }, { sev:"info", rule:"R17", where:"", msg:"สัปดาห์ 1 Day A: รหัส B มีท่าเดียว ระบบเอารหัสออก (ท่าเดี่ยว)" } ];
+return ok({ ok:true, jobId:js.id, status:"รอตรวจ", title:js.title, draft:js.draft, findings:js.findings, libNames:(S.library && S.library.length ? S.library : []).concat(["Glute Bridge"]).filter(function(n, i, a){ return a.indexOf(n) === i; }) });
+}
+if(action === "trainerPgImportSave"){
+var jv = job(v.jobId); if(!jv) return ok({ ok:false, error:"nojob" });
+var n = 0; (v.draft.weeks || []).forEach(function(w){ n += w.days.length; });
+jv.status = "บันทึกแล้ว"; jv.title = v.draft.title;
+return ok({ ok:true, rows:n, first:101, last:100 + n, programs:v.draft.weeks.length > 1 ? v.draft.weeks.map(function(w, i){ return v.draft.title + " (สัปดาห์ " + (i + 1) + ")"; }) : [v.draft.title] });
+}
+return ok({ ok:false, error:"action" });
 }
 boot();
 })();
