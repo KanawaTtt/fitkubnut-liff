@@ -357,7 +357,7 @@ var DOW = ["อาทิตย์","จันทร์","อังคาร","�
 var MON = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 var TAGS = ["เจ็บเข่า","เจ็บหลังล่าง","เจ็บไหล่","ตึง/ล้ามาก","เวียนหัว","ลดน้ำหนักลง","ข้ามท่านี้"];
 var SKIP = "ข้ามท่านี้";
-var idToken = "", retried = false;
+var idToken = "", sess = "", retried = false;
 var S = { iso:"", customers:[], library:[] };
 var E = null;                     /* เซสชันที่เปิดอยู่ */
 var view = "list";
@@ -388,12 +388,22 @@ if(btn) $("msgBtn").onclick = btn.fn;
 function loading(){ $("msgBox").innerHTML = '<div class="spin" role="status" aria-label="กำลังโหลด"></div>'; $("vMsg").hidden = false; }
 function hideMsg(){ $("vMsg").hidden = true; }
 function reloadBtn(){ return { text:"ลองอีกครั้ง", fn:function(){ location.reload(); } }; }
-function api(action, values, keep){
+function api(action, values, keep, again){
 if(DEMO) return demoApi(action, values);
-var payload = { action: action, values: values || {}, idToken: idToken };
+/* sess = บัตรผ่านของแอป (24 ชม. ต่ออายุทุกครั้งที่คุยกับเซิร์ฟเวอร์) ใช้แทน ID token ของไลน์ที่หมดใน 1 ชม. */
+var used = sess || idToken;
+var payload = { action: action, values: values || {}, idToken: used };
 var opt = { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload), redirect:"follow" };
 if(keep) opt.keepalive = true;
-return fetch(CONFIG.API_URL + (CONFIG.API_URL.indexOf("?")>-1?"&":"?") + "liff=1", opt).then(function(r){ return r.json(); });
+return fetch(CONFIG.API_URL + (CONFIG.API_URL.indexOf("?")>-1?"&":"?") + "liff=1", opt).then(function(r){ return r.json(); }).then(function(r){
+if(r && r.sess) sess = r.sess;
+if(r && r.error === "token" && !again && window.liff){
+sess = "";
+var t = ""; try{ t = liff.getIDToken() || ""; }catch(x){}
+if(t && t !== used){ idToken = t; return api(action, values, keep, true); }
+}
+return r;
+});
 }
 function errMsg(r){
 var e = r && r.error;
