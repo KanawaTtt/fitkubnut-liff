@@ -428,7 +428,8 @@ if(e === "same") return "วัน-เวลาใหม่ตรงกับน
 if(e === "clash") return "ลูกค้ามีนัดอื่นอยู่ในวันนั้นแล้ว เลือกวันอื่นนะครับ";
 if(e === "newfar") return "วันกลับไกลเกินไป (เกิน 1 ปี) เลือกวันที่ใกล้กว่านี้นะครับ";
 if(e === "plan") return "คำนวณนัดใหม่ไม่ได้ ลองเลือกวันกลับอีกวันนะครับ";
-if(e === "toobig") return "ไฟล์ใหญ่เกินไป (เกิน ~5 MB) ลองแบ่งไฟล์หรือลดขนาดก่อนนะครับ";
+if(e === "toobig") return "ไฟล์ใหญ่เกินไป (เกิน ~22 MB) ลองบีบอัดหรือแบ่งไฟล์ก่อนนะครับ";
+if(e === "upload" || e === "chunk") return "ส่งไฟล์ไม่ครบ ลองส่งอีกครั้งนะครับ";
 if(e === "empty") return "ไฟล์ว่างหรืออ่านไม่ได้";
 if(e === "toolong") return "ข้อความในไฟล์ยาวเกินไป ลองแบ่งเป็นช่วงสัปดาห์แล้วส่งทีละไฟล์";
 if(e === "kind") return "ชนิดไฟล์นี้ยังไม่รองรับ";
@@ -445,6 +446,7 @@ function demoApi(action, v){
 function ok(x){ return new Promise(function(res){ setTimeout(function(){ res(x); }, 250); }); }
 var iso = v && v.iso || isoOf(new Date());
 var D = demoDb;
+if(action === "trainerUpChunk") return new Promise(function(res){ setTimeout(function(){ res({ ok:true }); }, 60); });
 if(/^trainerPgImport/.test(action)) return pgDemo(action, v);
 if(/^trainerKb/.test(action)) return kbDemo(action, v);
 if(!D.c){
@@ -1456,9 +1458,9 @@ var h = pgHead("นำเข้าโปรแกรมจากไฟล์") +
 h += '<div class="pg-card"><div class="pg-big">ส่งโปรแกรมจากที่อื่นให้ระบบอ่านแทนพิมพ์เอง</div>' +
 '<p class="sub">รองรับ PDF · รูปถ่าย/สกรีนช็อต · Excel · CSV ระบบจะอ่านแล้วทำเป็นร่างตามกติกาของเรา (รหัสจับคู่ A1/A2, ดรอปเซ็ต DS, ชื่อท่าตรงคลัง) แล้วเช็กกับกติกาโปรแกรมและหลัก EXOS ให้ ณัฒตรวจและแก้ได้ก่อน <b>ยังไม่เขียนลงคลังโปรแกรมจนกว่าจะกดบันทึก</b></p>' +
 '<input type="file" id="pgFile" accept="' + PG_ACCEPT + '" hidden>' +
-'<button type="button" class="big blue" data-pg="pick"' + (P.busy ? ' disabled' : '') + '>' + (P.busy ? 'กำลังส่งไฟล์…' : 'เลือกไฟล์โปรแกรม') + '</button>' +
+'<button type="button" class="big blue" data-pg="pick"' + (P.busy ? ' disabled' : '') + '>' + (P.busy ? 'กำลังส่งไฟล์…' + (P.up || '') : 'เลือกไฟล์โปรแกรม') + '</button>' +
 '<label class="pg-lab">หมายเหตุถึงระบบ (ไม่บังคับ)<textarea class="field pg-in" id="pgNote" rows="2" maxlength="300" placeholder="เช่น โปรแกรมนี้สำหรับลูกค้าที่เจ็บเข่า ให้เลี่ยงท่ากระโดด">' + esc(P.note) + '</textarea></label>' +
-'<div class="sub small">ไฟล์ไม่เกินประมาณ 5 MB · ถ้าเป็นไฟล์ใหญ่ ให้แบ่งเป็นช่วงสัปดาห์แล้วส่งทีละไฟล์</div></div>';
+'<div class="sub small">PDF ไม่เกิน ~22 MB (ไฟล์ใหญ่ส่งเป็นชิ้นให้เอง อาจรอสักครู่) · รูปถ่ายใหญ่แค่ไหนก็ได้ ระบบย่อให้ · ถ้าเป็นไฟล์ใหญ่มาก ให้แบ่งเป็นช่วงสัปดาห์แล้วส่งทีละไฟล์</div></div>';
 if(P.msg) h += '<div class="banner b-warn" role="alert">' + esc(P.msg) + '</div>';
 if(P.recent.length){
 h += '<div class="grp">งานล่าสุด</div><div class="cl">';
@@ -1543,20 +1545,49 @@ if(ext === "xlsx" || ext === "xls") return pgXlsxText(file).then(function(t){ re
 if(ext === "csv" || ext === "txt" || ty.indexOf("text/") === 0) return pgReadText(file).then(function(t){ return { kind:"text", fileName:nm, text:t }; });
 return Promise.reject(new Error("type"));
 }
+/* ส่งไฟล์ใหญ่เป็นชิ้นละ ~1.5 MB (ไฟล์ละไม่เกิน ~22 MB) */
+var UP_INLINE = 6500000, UP_CH = 2097152, UP_MAXB = 22 * 1024 * 1024;
+function upSend(b64, onProg){
+var uid = pgCid(), n = Math.ceil(b64.length / UP_CH), i = 0;
+function one(k, tries){
+return api("trainerUpChunk", { uid:uid, i:k, d:b64.slice(k * UP_CH, (k + 1) * UP_CH) }).then(function(r){
+if(!r || !r.ok) throw { pg:errMsg(r) };
+}).catch(function(e){
+if(e && e.pg) throw e;
+if(tries > 0) return new Promise(function(res){ setTimeout(res, 800); }).then(function(){ return one(k, tries - 1); });
+throw { pg:"ส่งไฟล์ไม่สำเร็จ สัญญาณอาจหลุด ลองอีกครั้งนะครับ" };
+});
+}
+function next(){
+if(i >= n) return Promise.resolve({ upId:uid, upN:n });
+return one(i, 2).then(function(){ i++; if(onProg) onProg(i, n); return next(); });
+}
+return next();
+}
+function upPrep(v, setPct){
+if(v.b64 && v.b64.length > UP_INLINE){
+return upSend(v.b64, setPct).then(function(u){ v.b64 = ""; v.upId = u.upId; v.upN = u.upN; return v; });
+}
+return Promise.resolve(v);
+}
 function pgSend(file){
 if(!file || P.busy) return;
-if(file.size > 12 * 1024 * 1024){ P.msg = "ไฟล์ใหญ่เกินไป (เกิน 12 MB) ลองแบ่งไฟล์หรือลดขนาดก่อนนะครับ"; pgDraw(); return; }
-P.busy = true; P.msg = ""; pgDraw();
+var isImg = /^image\//.test(file.type || "") || /\.(png|jpe?g|webp|gif|heic)$/i.test(file.name || "");
+if(file.size > (isImg ? 60 : 22) * 1024 * 1024){ P.msg = isImg ? "รูปใหญ่เกินไป ลองแคปหน้าจอหรือถ่ายใหม่ให้เล็กลงนะครับ" : "ไฟล์ใหญ่เกิน 22 MB ลองบีบอัดไฟล์ PDF (เช่นที่ ilovepdf.com) หรือแบ่งเป็นช่วงสัปดาห์แล้วส่งทีละไฟล์"; pgDraw(); return; }
+P.busy = true; P.msg = ""; P.up = ""; pgDraw();
 pgBuild(file).then(function(v){
 if(v.kind === "text" && !String(v.text || "").trim()) throw { pg:"ไฟล์นี้ไม่มีข้อความที่อ่านได้ ลองเป็น PDF หรือรูปแทนนะครับ" };
 v.cid = pgCid(); P.fileName = v.fileName; v.note = P.note || "";
+return upPrep(v, function(d, n){ P.up = " " + Math.round(100 * d / n) + "%"; pgDraw(); });
+}).then(function(v){
+P.up = "";
 return api("trainerPgImportStart", v);
 }).then(function(r){
 P.busy = false;
 if(!r || !r.ok){ P.msg = errMsg(r); pgDraw(); return; }
 P.jobId = r.jobId; P.status = ""; P.msg = "รอคิวอ่านไฟล์"; P.prog = null; P.stage = "wait"; P.fails = 0; P.t0 = Date.now(); pgDraw(); pgPoll(true);
 }).catch(function(e){
-P.busy = false;
+P.busy = false; P.up = "";
 P.msg = (e && e.pg) || (e && e.message === "type" ? "ชนิดไฟล์นี้ยังไม่รองรับ ใช้ PDF รูป Excel หรือ CSV นะครับ" : "ส่งไฟล์ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้งนะครับ");
 P.stage = "pick"; pgDraw();
 });
@@ -1838,8 +1869,8 @@ function kbPickHtml(){
 var h = kbHead("เพิ่มหนังสือ/ไฟล์", "home") + '<div class="pg-scroll"><div class="pg-pad"><div class="pg-card">';
 h += '<input type="file" id="kbFile" accept=".pdf,application/pdf" hidden>';
 h += '<label class="pg-lab">หมายเหตุถึงระบบ (ไม่บังคับ)<textarea class="field pg-in" id="kbNote" rows="3" maxlength="300" placeholder="เช่น เอาเฉพาะบทเรื่องการนอนกับการฟื้นตัว / ข้ามบทเรื่องอาหารเสริม">' + esc(K.note) + '</textarea></label>';
-h += '<button type="button" class="big blue" data-kb="pick"' + (K.busy ? ' disabled' : '') + '>' + (K.busy ? 'กำลังส่งไฟล์…' : 'เลือกไฟล์ PDF') + '</button>';
-h += '<div class="sub small">PDF ไม่เกินประมาณ 5 MB · ราว 100 หน้าต่อไฟล์ ถ้าเป็นเล่มใหญ่ให้แบ่งเป็นช่วงบทแล้วส่งทีละไฟล์ · ระบบจะสรุปเฉพาะที่อยู่ในไฟล์ พร้อมเลขหน้าอ้างอิง</div></div>';
+h += '<button type="button" class="big blue" data-kb="pick"' + (K.busy ? ' disabled' : '') + '>' + (K.busy ? 'กำลังส่งไฟล์…' + (K.up || '') : 'เลือกไฟล์ PDF') + '</button>';
+h += '<div class="sub small">PDF ไม่เกิน ~22 MB และไม่เกิน 100 หน้าต่อไฟล์ (ไฟล์ใหญ่ส่งเป็นชิ้นให้เอง อาจรอสักครู่) · ถ้าเป็นเล่มใหญ่ให้แบ่งเป็นช่วงบทแล้วส่งทีละไฟล์ · ระบบจะสรุปเฉพาะที่อยู่ในไฟล์ พร้อมเลขหน้าอ้างอิง</div></div>';
 if(K.msg) h += '<div class="banner b-warn" role="alert">' + esc(K.msg) + '</div>';
 return h + '</div></div>';
 }
@@ -1900,17 +1931,20 @@ return h + '</div></div>';
 function kbSend(file){
 if(!file || K.busy) return;
 if(!(file.type === "application/pdf" || /\.pdf$/i.test(file.name || ""))){ K.msg = "รอบนี้รับเฉพาะไฟล์ PDF นะครับ"; kbDraw(); return; }
-if(file.size > 8 * 1024 * 1024){ K.msg = "ไฟล์ใหญ่เกินไป (เกิน ~5 MB) ลองแบ่งเป็นช่วงบทก่อนนะครับ"; kbDraw(); return; }
+if(file.size > UP_MAXB){ K.msg = "ไฟล์ใหญ่เกิน 22 MB ลองบีบอัด PDF (เช่นที่ ilovepdf.com) หรือแบ่งเป็นช่วงบทก่อนนะครับ"; kbDraw(); return; }
 var nt = $("kbNote"); if(nt) K.note = nt.value;
-K.busy = true; K.msg = ""; kbDraw();
+K.busy = true; K.msg = ""; K.up = ""; kbDraw();
 pgReadB64(file).then(function(b){
 K.fileName = file.name || "knowledge.pdf";
-return api("trainerKbStart", { kind:"pdf", fileName:K.fileName, b64:b, note:K.note, cid:pgCid() });
+return upPrep({ kind:"pdf", fileName:K.fileName, b64:b, note:K.note, cid:pgCid() }, function(d, n){ K.up = " " + Math.round(100 * d / n) + "%"; kbDraw(); });
+}).then(function(v){
+K.up = "";
+return api("trainerKbStart", v);
 }).then(function(r){
 K.busy = false;
 if(!r || !r.ok){ K.msg = errMsg(r); kbDraw(); return; }
 K.jobId = r.jobId; K.msg = "รอคิวอ่านไฟล์"; K.prog = null; K.stage = "wait"; K.fails = 0; kbDraw(); kbPoll(true);
-}).catch(function(){ K.busy = false; K.msg = "ส่งไฟล์ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้งนะครับ"; kbDraw(); });
+}).catch(function(e){ K.busy = false; K.up = ""; K.msg = (e && e.pg) || "ส่งไฟล์ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้งนะครับ"; kbDraw(); });
 }
 function kbPoll(first){
 clearTimeout(K.poll);
@@ -1998,7 +2032,7 @@ var D = demoDb; if(!D.kb) D.kb = { jobs:[], items:[], seq:0 };
 function ok(x){ return new Promise(function(res){ setTimeout(function(){ res(x); }, 200); }); }
 function job(id){ return D.kb.jobs.filter(function(j){ return j.id === id; })[0]; }
 if(action === "trainerKbHome") return ok({ ok:true, jobs:D.kb.jobs.slice(0, 6).map(function(j){ return { jobId:j.id, time:"วันนี้", fileName:j.file, status:j.status, title:j.title }; }), items:D.kb.items.filter(function(i){ return i.status !== "ยกเลิก"; }) });
-if(action === "trainerKbStart"){ if(!v.b64) return ok({ ok:false, error:"empty" }); var j = { id:"kbdemo" + (++D.kb.seq), file:v.fileName, polls:0, status:"รออ่าน", title:"", note:v.note || "" }; D.kb.jobs.unshift(j); return ok({ ok:true, jobId:j.id }); }
+if(action === "trainerKbStart"){ if(!v.b64 && !v.upId) return ok({ ok:false, error:"empty" }); var j = { id:"kbdemo" + (++D.kb.seq), file:v.fileName, polls:0, status:"รออ่าน", title:"", note:v.note || "" }; D.kb.jobs.unshift(j); return ok({ ok:true, jobId:j.id }); }
 if(action === "trainerKbCancel"){ var jc = job(v.jobId); if(jc) jc.status = "ยกเลิก"; return ok({ ok:true }); }
 if(action === "trainerKbItem"){ var it = D.kb.items.filter(function(i){ return i.id === v.id; })[0]; return ok(it ? { ok:true, item:it } : { ok:false, error:"noitem" }); }
 if(action === "trainerKbItemCancel"){ var ic = D.kb.items.filter(function(i){ return i.id === v.id; })[0]; if(ic) ic.status = "ยกเลิก"; return ok({ ok:!!ic, error:ic ? "" : "noitem" }); }
